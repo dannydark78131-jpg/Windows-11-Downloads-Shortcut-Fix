@@ -1,0 +1,42 @@
+@echo off
+title Windows 11 Downloads Shortcut Fix
+echo ========================================================
+echo   Windows 11 Downloads Shortcut & Quick Access Repair
+echo ========================================================
+echo.
+
+:: 1. Ensure the physical Downloads folder exists
+if not exist "%USERPROFILE%\Downloads" (
+    echo [1/4] Creating missing Downloads folder at %USERPROFILE%\Downloads...
+    mkdir "%USERPROFILE%\Downloads"
+) else (
+    echo [1/4] Downloads folder found at %USERPROFILE%\Downloads.
+)
+
+:: 2. Restore default User Shell Folders registry paths
+echo [2/4] Restoring default Downloads registry paths...
+reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders" /v "{374DE290-123F-4565-9164-39C4925E467B}" /t REG_EXPAND_SZ /d "%%USERPROFILE%%\Downloads" /f >nul
+reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders" /v "{7D83EE9B-2244-4E70-B1F5-5393042AF1E4}" /t REG_EXPAND_SZ /d "%%USERPROFILE%%\Downloads" /f >nul
+reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Shell Folders" /v "{374DE290-123F-4565-9164-39C4925E467B}" /t REG_SZ /d "%USERPROFILE%\Downloads" /f >nul
+
+:: 3. Clear corrupted Quick Access cache file
+echo [3/4] Resetting Quick Access cache...
+set "QA_CACHE=%AppData%\Microsoft\Windows\Recent\AutomaticDestinations\f01b4d95cf55d32a.automaticDestinations-ms"
+if exist "%QA_CACHE%" (
+    del /f /q "%QA_CACHE%" >nul 2>&1
+    echo       Quick Access cache cleared.
+) else (
+    echo       No corrupted Quick Access cache file found.
+)
+
+:: 4. Restart Windows Explorer to apply changes
+echo [4/4] Restarting Windows Explorer...
+taskkill /f /im explorer.exe >nul 2>&1
+timeout /t 2 /nobreak >nul
+start explorer.exe
+
+echo.
+echo ========================================================
+echo   Done! Check File Explorer to verify Downloads is back.
+echo ========================================================
+pause
